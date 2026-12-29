@@ -61,3 +61,7 @@ There's a page for [moderators and runners](docs/speedrunning.md) with what chan
 - [All the raw research notes](docs/research/README.md)
 
 You need your own copy of the game. There are no game files in here. This is a fan project and has nothing to do with Activision or DreamWorks.
+
+## License
+
+[MIT](LICENSE): do what you want with it, just keep the license text. The letters of the fps counter come from the Noto Sans font, which has its own free license ([SIL Open Font License](https://openfontlicense.org)).
