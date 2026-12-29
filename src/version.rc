@@ -1,0 +1,21 @@
+1 VERSIONINFO
+FILEVERSION 1,1,0,0
+PRODUCTVERSION 1,1,0,0
+FILEOS 0x40004
+FILETYPE 2
+{
+  BLOCK "StringFileInfo"
+  {
+    BLOCK "040904b0"
+    {
+      VALUE "FileDescription", "mad2patch: Madagascar Escape 2 Africa at any frame rate, played like at 60 fps"
+      VALUE "FileVersion", "1.1"
+      VALUE "InternalName", "mad2patch"
+      VALUE "OriginalFilename", "mad2patch.dll"
+      VALUE "ProductName", "mad2patch"
+      VALUE "ProductVersion", "1.1"
+      VALUE "Comments", "Goes into the game's rtplugins folder. Settings: mad2patch.ini next to it."
+    }
+  }
+  BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }
+}

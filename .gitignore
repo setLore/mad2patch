@@ -1,0 +1,13 @@
+# build results
+*.dll
+*.lib
+*.obj
+
+# game copies, prefixes and results of the tests
+tests/test-*/
+tests/game-original/
+tests/other-versions/
+tests/logs/
+tests/reference/
+tests/campaign/dll/
+__pycache__/

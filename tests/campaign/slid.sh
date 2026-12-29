@@ -1,0 +1,4 @@
+#!/bin/bash
+# slid.sh PART: sliders of scripts that point into the memory of a level that is over (crash igCore 0x56772). Inside slot.py. a: as shipped, only noted, all levels; b: as shipped, the memory wiped; c: with the fix, wiped; d: with the fix, all levels; e: 0690's fix, somebody holds the slider and gives it back later; f: the same with the fix
+cd "$(dirname "$(readlink -f "$0")")/.."; export OF=1 PARTS=0 HUD=0; S="Waterhole MartyRace IslandFever penguins BraveNewWild hungryhippo golf_maze Prepare2Launch VolcanoRave"
+case $1 in a) TAG=slA SECS=200 MAD2SLIDE=0 python3 fps/tour.py 240;; b) TAG=slB ONLY="$S" SECS=50 MAD2SLIDE=0 MAD2LEFT=1 python3 fps/tour.py 240;; c) TAG=slC ONLY="$S" SECS=50 MAD2LEFT=1 python3 fps/tour.py 240;; e) TAG=slE ONLY="$S" SECS=50 MAD2SLIDE=2 MAD2LEFT=2 python3 fps/tour.py 240;; f) TAG=slF ONLY="$S" SECS=50 MAD2LEFT=2 python3 fps/tour.py 240;; d) TAG=slD SECS=200 python3 fps/tour.py 240;; esac 2>&1 | cut -c1-600

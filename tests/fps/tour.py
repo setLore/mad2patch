@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""tour.py CAP [SETTINGS ...] (TICK=1, MS=3500, OF=2, PARTS=all, SECS=75): all levels one after the other in the same game (MAD2TOUR), split over OF games side by side, each with its own prefix. Says for each how far it got and whether it crashed"""
+import os, subprocess, sys; H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); E = os.environ; cap = sys.argv[1]; P = E.get("PREFIXES", ",-c").split(","); of = int(E.get("OF", len(P))); secs = int(E.get("SECS", 75))
+L = ["filename_" + x for x in E.get("ONLY", "Credits Title divingloc_islandfever divingloc_preptolaunch divingloc_rites divingloc_waterhole animal_chess_minigame card_match_game hot_durian hungry_hippo musical_chairs soccer golf_3holes golf_baggagecheck golf_cake golf_cratercrossing golf_crossedpaths golf_foosaBall golf_junkyard golf_lovelylumps golf_maze golf_minigame golf_ravenousRhinos golf_targetTree BraveNewWild DamBusters DrMelman DutyFree FixThePlane IslandFever JeepChase Map MartysRace MortsAdventure PenguinGetaway PenguinSafari PrepareToLaunch PrepareToLaunch_Plane RitesOfPassage VolcanoRave WaterCaves Waterhole WooingGloria").split()]; J = []
+for p in [int(x) for x in E.get("PARTS", " ".join(map(str, range(of)))).split()]:
+    l = L[p::of]; n = f"tour{cap}{E.get('TAG', '')}-{p}"; f = f"{H}/logs/{n}.bin.tour"; os.path.exists(f) and os.remove(f)
+    env = dict(E, LEVEL="title", HUD="0", DXVK="d3d9.maxFrameRate = 0", MAD2CAP=cap, MAD2TOUR=E.get("MS", "3500") + ";" + ";".join(l + ["filename_Title"]), PREFIX=H + "/test-prefix" + P[p % len(P)], **dict(x.split("=", 1) for x in sys.argv[2:]))
+    J.append((n, l, f, subprocess.Popen(["timeout", str(secs + 12), sys.executable, H + "/fps/run_test.py", n, "0", str(secs), E.get("TICK", "1"), "0:0:0:0;500:0:0:32767;2000:4096:0:32767;2200:loop"], env=env, stdout=subprocess.PIPE, text=True)))
+for n, l, f, j in J:
+    r = j.communicate()[0]; t = open(f).read().split("\n")[:-1] if os.path.exists(f) else []; miss = sum(x[0] == "-" for x in t); done = bool(t) and t[-1].endswith("END"); c = "CRASH " + " | ".join(r.split("CRASHED:")[1].split("\n")[:3])[:230] if "CRASHED" in r else "no crash"
+    print(n, f"{len(t) - done} of {len(l) + 1} levels, last {t[-1 - done].split()[-1] if t else '-'}", f"({miss} not loaded)" if miss else "", "all done" if done else "NOT FINISHED", c, flush=True)

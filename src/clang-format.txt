@@ -1,0 +1,16 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: All
+AllowShortBlocksOnASingleLine: Always
+AllowShortEnumsOnASingleLine: true
+SortIncludes: Never
+ReflowComments: true
+IndentPPDirectives: None
+KeepEmptyLinesAtTheStartOfBlocks: false
+SpacesBeforeTrailingComments: 2
+AlignAfterOpenBracket: DontAlign
+ContinuationIndentWidth: 4
+BreakStringLiterals: false

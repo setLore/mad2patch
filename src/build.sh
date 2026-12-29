@@ -1,0 +1,10 @@
+#!/bin/sh
+# Makes mad2patch.dll (and test/mad2patch.dll with scripted pad and log). NOREL=1: only the test one. The same source and compiler always give the same file (/Brepro: no time in it)
+cd "$(dirname "$0")" && mkdir -p test && T=$(mktemp -d) && trap 'rm -rf "$T"' EXIT
+printf 'LIBRARY KERNEL32.dll\nEXPORTS\n%s\n' "$(grep -ohE '\b(GetModuleHandleA|GetProcAddress|VirtualProtect|VirtualAlloc|QueryPerformanceCounter|QueryPerformanceFrequency|CreateFileA|WriteFile|CloseHandle|GetEnvironmentVariableA|FlushInstructionCache|GetCurrentProcess|GetModuleFileNameA|GetModuleFileNameW|CreateFileW|ReadFile|IsBadReadPtr|GetCurrentThreadId|Sleep|CreateThread|AddVectoredExceptionHandler|VirtualQuery)\(' mad2patch.c test.h | tr -d '(' | sort -u | sed 's/^GetModuleHandleA$/&@4/;s/^GetProcAddress$/&@8/;s/^VirtualProtect$/&@16/;s/^VirtualAlloc$/&@16/;s/^QueryPerf.*$/&@4/;s/^CreateFileA$/&@28/;s/^WriteFile$/&@20/;s/^CloseHandle$/&@4/;s/^GetEnvironmentVariableA$/&@12/;s/^FlushInstructionCache$/&@12/;s/^GetCurrentProcess$/&@0/;s/^GetModuleFileNameA$/&@12/;s/^GetModuleFileNameW$/&@12/;s/^CreateFileW$/&@28/;s/^ReadFile$/&@20/;s/^AddVectoredExceptionHandler$/&@8/;s/^VirtualQuery$/&@12/;s/^IsBadReadPtr$/&@8/;s/^GetCurrentThreadId$/&@0/;s/^Sleep$/&@4/;s/^CreateThread$/&@24/')" > "$T/k.def"
+tr -d '\r' < mad2patch.ini | sed 's/[\\"]/\\&/g;s/.*/"&\\r\\n"/' > "$T/ini.h"      # the text of the file the DLL makes
+llvm-dlltool -m i386 -k -d "$T/k.def" -l "$T/k.lib" || exit 1
+llvm-rc /nologo /fo "$T/v.res" version.rc || exit 1
+for v in "" "-DTEST"; do [ -z "$v$NOREL" ] || [ -n "$v" ] || continue; o=mad2patch.dll; [ -n "$v" ] && o=test/mad2patch.dll
+  clang -I. -I"$T" --target=i686-pc-windows-msvc -O2 -msse2 -mstackrealign -fno-builtin -ffreestanding -fno-stack-protector -mno-stack-arg-probe -Wall -Wno-unused -Wno-misleading-indentation -Werror $v -c mad2patch.c -o "$T/o.obj" &&
+  lld-link /nologo /Brepro /dll /nodefaultlib /entry:DllMain /safeseh:no /base:0x6d320000 /out:$o "$T/o.obj" "$T/k.lib" "$T/v.res" && rm -f "${o%.dll}.lib" && ls -l $o || exit 1; done
