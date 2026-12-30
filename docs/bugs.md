@@ -31,9 +31,6 @@ Headphones pulled out, or a monitor with speakers turned off. FMOD doesn't start
 Without ground below, a character reports the ground at -1.7e38. At the end of the level's physics (IslandFever: after 95 s, 2890 m down) the camera calculates infinite minus infinite. From then on its position isn't a number, in the next level too, and FMOD crashes.
 **Fix:** the camera uses the character's own height, and FMOD never gets such numbers. **Forced.**
 
-### Car or golf ball leaves the world (`TfbHavokLibrary 0x6ebb0` reading 8)
-It's taken out of the physics, but its own step still asks for the physics world. **Forced.**
-
 ### Changing resolution or losing the graphics device (`igGfx 0x5316f`, `0x129ae`)
 If the device refuses to restart, the game keeps drawing with textures it already threw away.
 **Fix:** a refusal counts as "device lost", and the game tries again. **Forced.**
@@ -59,6 +56,7 @@ The 32-bit clock starts over. The game knows, but its correction is off by one s
 Game too fast above 120 fps, slow below 20, more landing boosts at high fps, soccer balls flying off sideways, Mort and Julien not being pushed, moles and Marty's briefcases too fast, blinking too often, Melman's clinic too fast. All of it comes from one logic step per picture, see [how it works](how-it-works.md).
 
 ## Known, not fixed
+- **Car or golf ball far outside the level (`TfbHavokLibrary 0x6ebb0` reading 8):** the game crashes, and the DLL leaves that as it is. Every level's physics has a box around it, about 256 m larger than the level. A car or ball that leaves it is taken out of the physics (0x25250), but its own step (0x2c8d0) still asks for the physics world, which is gone by then. It only happened when a ball (golf_maze) and a car (ConvoyChase) were moved 6000 m down on purpose, never in normal play. The character on foot isn't affected. Version 1.1 skipped that step, so there was no crash. 1.2 doesn't anymore, so that going out of bounds works like in the original.
 - **Quitting after the video or controller menu was open:** the game reads freed memory (igCore 0x5d0ea). Windows swallows it, nobody notices.
 - **Empty space at the plane in Prepare to Launch:** if a save says both "climb done" and "start of the plane part", the game puts nobody in the level. `tests/tools/fix_climb.py` repairs it.
 - **Closing a level's archive** gives back its name before taking it off the list (igCore 0x39a30). Only seen in the code.

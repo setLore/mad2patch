@@ -1,7 +1,7 @@
 # edges: crashes of the original game that had been put aside (28 Dec 2026)
 PROVEN = fault forced, seen before and after. SHOWN = read in the code.
 
-## First: cars and balls outside the world (fixed later)
+## First: cars and balls outside the world (fixed in 1.1, taken out again in 1.2)
 **A car, golf ball or other thing with a rigid body that leaves the box of the level's physics crashes the game in the next step.**
 - Crash PROVEN: ball (golf_maze) and car (ConvoyChase) moved to -6000 m with the library's own setPosition: c0000005, TfbHavokLibrary 0x6ebb0 reading address 8, from 0x2cb1c; at 240 and 30, 3 of 3 runs. The ball also crashed when put 9000 km away. The player's own figure (MartyRace at -6000 m, Waterhole 9000 km away) does not crash.
 - Why, SHOWN: the border callback 0x25250 takes a body with property 0x2005 out of the physics (0x2b6c0, 0x70090); the step of such figures (0x2c8d0) then asks the body for its world, which is 0. The box = largest coordinate of the level + 256 m.

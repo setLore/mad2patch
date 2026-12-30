@@ -295,7 +295,6 @@ static void test_init(void) {
     if (GetEnvironmentVariableA("MAD2FIRST", b, 300)) { char *w = b; while (*w && first_c < 4) { int i = 0; while (*w && *w != ':') firsts[first_c].name[i++] = *w++; w++; firsts[first_c++].val = num(&w); if (*w == ';') w++; } }
     b[0] = 0; if (GetEnvironmentVariableA("MAD2HOME", b, 400)) for (char *w = b; *w && puts_n < 12;) { for (int i = 0; i < 3; i++) put[puts_n].at[i] = num(&w) * 0.01f; put[puts_n++].ms = num(&w); if (*w != ';') break; w++; }
     if (GetEnvironmentVariableA("MAD2SLIDE", b, 9)) slide_fix = b[0] - '0'; if (GetEnvironmentVariableA("MAD2LEFT", b, 9)) slide_wipe = b[0] - '0';
-    if (GetEnvironmentVariableA("MAD2BODY", b, 9) && b[0] == '0') body_fix = 0;
     if (GetEnvironmentVariableA("MAD2CRASH", b, 9)) { char *w = b; crash_at = num(&w); }
     if (GetEnvironmentVariableA("MAD2MUTE", b, 9)) mute_fix = b[0] != '0';      /* MAD2MUTE=0: without a sound device as shipped */
     if (GetEnvironmentVariableA("MAD2PADS", b, 9)) pad_fix = b[0] != '0'; if (GetEnvironmentVariableA("MAD2SLOWPAD", b, 9)) { char *w = b; pad_slow = num(&w); }

@@ -14,7 +14,7 @@ Words used in them:
 | [threads](threads.md) | crashes and freezes from two threads using FMOD | the loading crash it wanted to leave (part 1B) was fixed too |
 | [freeze](freeze.md) | random freezes, cutscene skips | the freeze in part 2 was forced afterwards and is fixed. The animation buffer (part 1) was never proven and not changed |
 | [loader](loader.md) | what threads share while loading | change 1 is in, change 2 is not |
-| [edges](edges.md) | falling forever, the clock, quitting, cars and balls outside the world | the car and ball crash was fixed as well. The change for quitting was left out |
+| [edges](edges.md) | falling forever, the clock, quitting, cars and balls outside the world | the car and ball crash was fixed in 1.1 and is left in again since 1.2. The change for quitting was left out |
 | [saves](saves.md) | saving, photos | everything marked "not run" was run later and works |
 | [windows](windows.md) | what is different on real Windows, fullscreen, Alt+Tab | in |
 | [pacing](pacing.md) | when a picture is shown, input delay | in |

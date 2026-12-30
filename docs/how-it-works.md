@@ -83,7 +83,7 @@ The game is limited by the processor, not the graphics card. These parts give ex
 | audio | no sound device |
 | loads, big_read, unzip, codes | loading |
 | work, directory | crashes around loading |
-| height, ears, from, body | falling out of the world |
+| height, ears, from | falling out of the world |
 | take_photo, new_hour | photos, the clock |
 | note, notes | the crash file |
 | hook, settings, DllMain | installing the hooks, reading the ini |

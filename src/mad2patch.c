@@ -997,23 +997,6 @@ static void __fastcall height(u8 *m, void *edx, int fresh, float *at,
     }
     run_height(m, fresh, at, was);
 }
-/* A car or a golf ball that leaves the box of the level's physics is taken out of the physics' world (TfbHavokLibrary
- * 0x25250), but its own step goes on and asks for that world: crash (0x6ebb0). That step has an answer for "no body"
- * already; now a body without a world gets it too. (The same bytes in all versions.) */
-static int(__thiscall *run_body)(u8 *, float, void *);
-#ifdef TEST
-static int body_fix = 1, n_body; /* MAD2BODY=0: as shipped */
-#endif
-static int __fastcall body(u8 *s, void *edx, float t, void *place) {
-    u8 *b = P(s, 0xc);
-    if (t > 0 && b && P(s, 8) && !P(b, 8)
-#ifdef TEST
-        && ++n_body && body_fix
-#endif
-    )
-        return 0;
-    return run_body(s, t, place);
-}
 /* When a level is over, its file's memory is given back as a whole (igObjectDirectory::reset). Just before, the game
  * brings all sliders of its scripts (OpSlideValue: a value that changes over some time) to their end (PlacementRTLib
  * 0x1caf), but one that lasts for ever, like those of the camera, has no end: it stayed, reading and writing memory in
@@ -1078,13 +1061,6 @@ static int cameras(void) {
         if (list_remove)
             run_give = hook(sym("igCore.dll", "?reset@igObjectDirectory@Core@Gap@@QAEXXZ"), "\x51\x53\x55\x8b\xe9", 5,
                 (void *)directory);
-    }
-    static int in;
-    u8 *h = in ? 0 : GetModuleHandleA("TfbHavokLibrary.dll");
-    if (h) {
-        in = 1;
-        if (*(u32 *)(h + 0x6ebb0) == 0xd908418b && *(u32 *)(h + 0x2cb18) == 0x50084f8b)
-            run_body = hook(h + 0x2c8d0, "\x55\x8b\xec\x83\xe4\xf0", 6, (void *)body);
     }
     static int done;
     if (!done && GetModuleHandleA("ViewportRTLib.dll"))

@@ -8,7 +8,7 @@ The strongest test. The test build runs the game on its own clock. Random number
 It doesn't cover the frame limit, the mouse and loading times. Those need runs in real time.
 
 ## Results
-The full round takes a few hours and was done with the same game code as version 1.1. Changes after it only touch the start of the DLL and got a shorter test.
+The full round takes a few hours and was done shortly before version 1.0. The changes since then are small (the start of the DLL, and one fix taken out in 1.2) and got a shorter test.
 
 | Test | Result |
 |---|---|
