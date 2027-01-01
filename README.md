@@ -34,11 +34,11 @@ The first time you start the game, a file called `mad2patch.ini` shows up next t
 | `Hud` | 1 | the fps counter. 0 = hidden |
 | `Boost` | 1 | the speed boost you sometimes get from a double jump. 0 = removed |
 | `Smooth` | 1 | smooth movement above 60 fps. 0 = looks like 60 fps |
-| `Language` | empty | language of the game: `en`, `fr`, `it`, `de`, `es`, `nl`, `sv`, `ru`, `pl` or `cs`, if your version has it. Empty = the one from the installation |
+| `Language` | en | language of the game: `en`, `fr`, `it`, `de`, `es`, `nl`, `sv`, `ru`, `pl` or `cs`, if your version has it. Empty = the one from the installation |
 
 If you mess something up, delete the file and you get a new one.
 
-An update doesn't change your `mad2patch.ini`. If a setting is missing in yours, add the line yourself (for example `Language=de`) or delete the file.
+An update doesn't change your `mad2patch.ini`. If a setting is missing in yours, the normal value counts. Add the line yourself (for example `Language=ru`) or delete the file.
 
 ## Something doesn't work?
 

@@ -9,10 +9,10 @@
  * and put back after drawing. Also: fades() keeps the goal flash from flickering, step() takes out the landing boost
  * (Boost=0), finish() caps the fps and writes them in the corner, setup() turns VSync off. mad2patch.ini next to the
  * DLL (made at the first start), [mad2patch]: Fps=240 (0: no limit), VSync=0, Windowed=1 (a window as large as the
- * resolution chosen in the options), Hud=1, Boost=1, Smooth=1, Language= (empty: the one in the registry). Near 60 fps
- * (56 to 67) the game runs as shipped. Loading: loads() reads a level with all processor cores, and the pictures while
- * the old level is cleared away have no limit. Below 15 fps it gets slower (as shipped: below 20).  Build: build.sh.
- * -DTEST: scripted pad and a log. */
+ * resolution chosen in the options), Hud=1, Boost=1, Smooth=1, Language=en (empty: the one in the registry). Near 60
+ * fps (56 to 67) the game runs as shipped. Loading: loads() reads a level with all processor cores, and the pictures
+ * while the old level is cleared away have no limit. Below 15 fps it gets slower (as shipped: below 20).  Build:
+ * build.sh.  -DTEST: scripted pad and a log. */
 typedef unsigned u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
@@ -2747,11 +2747,12 @@ static char *settings(void *self) { /* the text of the file */
  * value for all copies on the PC, and loads LANGUAGE.pak out of every level file without looking whether it is there.
  * After the Russian version was installed, the normal one had no text, its next loading never ended, and closing it
  * crashed (igCore 0x5c280, from Mad2.exe 0x4036a2); other mixtures crash at the start. Now a language this copy does
- * not have is never asked for: first comes Language= in mad2patch.ini (each copy has its own), then the registry, then
- * English, then whatever there is. The registry stays as it is. */
+ * not have is never asked for: first comes Language= in mad2patch.ini (each copy has its own; en by default), then, if
+ * that is empty or not in this copy, the registry, then English, then whatever there is. The registry stays as it is.
+ */
 static const char *const LANGS[] = {"en", "english", "fr", "french", "it", "italian", "de", "german", "es", "spanish",
     "nl", "dutch", "sv", "swedish", "pl", "polish", "ru", "russian", "cs", "czech"};
-static int ini_lang = -1;
+static int ini_lang;
 static u16 *(*run_language)(u16 *, u32);
 SMALL int which(const char *s) { /* "de", "German", "GERMAN.pak": 3 */
     for (int i = 0; s && i < 20; i++) {
@@ -2958,7 +2959,9 @@ of the game */
     setting(ini, "Hud", &hud);
     setting(ini, "Boost", &boost);
     setting(ini, "Smooth", &smooth);
-    ini_lang = which(value(ini, "Language"));
+    const char *lang = value(ini, "Language");
+    if (lang) ini_lang = which(lang); /* English if there is no such line */
+
     if (cap > 60 && cap < 68) cap = 60;
     if (cap > 0 && cap < 20)
         cap = 20; /* no cap that gives an advantage: near 60 fps there is one step to a picture, so up to 67 a second;

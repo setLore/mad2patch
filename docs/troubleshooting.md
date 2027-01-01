@@ -19,6 +19,9 @@ reg add "HKCU\Software\Activision\Madagascar 2" /v Language /t REG_SZ /d en /f
 
 To choose a language for each copy, use `Language=` in its `mad2patch.ini`.
 
+## The game is suddenly in English
+Since version 1.3 English is the default. Write your language in `mad2patch.ini`, for example `Language=ru`. If the line isn't there, add it.
+
 ## No mad2patch.ini shows up
 The folder is write protected, which is normal in `Program Files`. The game still runs with the default settings. You can create the file yourself, or move the game somewhere else.
 
