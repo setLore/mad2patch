@@ -8,7 +8,7 @@ The strongest test. The test build runs the game on its own clock. Random number
 It doesn't cover the frame limit, the mouse and loading times. Those need runs in real time.
 
 ## Results
-The full round takes a few hours and was done shortly before version 1.0. The changes since then are small (the start of the DLL, and one fix taken out in 1.2) and got a shorter test.
+The full round takes a few hours and was done shortly before version 1.0. The changes since then are small (the start of the DLL, one fix taken out in 1.2, the language in 1.3) and got a shorter test.
 
 | Test | Result |
 |---|---|
@@ -18,6 +18,7 @@ The full round takes a few hours and was done shortly before version 1.0. The ch
 | Two runs of 90 minutes with random input | no crash, 215 level changes, memory 263 to 288 MB |
 | Fast loading: 300 reads, 2.6 GB, compared with the files | every byte right |
 | English, Russian, Polish, Czech: start and close | fine |
+| Language: 9 mixes of version, registry and ini | right text each time, no crash |
 | Landing boosts at 240 fps, four rounds together | 17 of 119 landings (14 %). The original at 60 fps: 11 % |
 
 ### Differences that aren't any

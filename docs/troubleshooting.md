@@ -10,6 +10,15 @@
 - **The folder name.** The game doesn't start from a folder with letters your Windows language doesn't have (for example Cyrillic on an English Windows). It's the same without the DLL.
 - **Shortcuts.** "Start in" must be the game's folder.
 
+## No text in the menu, or loading never ends
+This happens without the DLL (or with a version before 1.3) if you have several versions of the game, like the Russian and the normal one. They share one language setting. Update the DLL, or set the language back in the Command Prompt:
+
+```
+reg add "HKCU\Software\Activision\Madagascar 2" /v Language /t REG_SZ /d en /f
+```
+
+To choose a language for each copy, use `Language=` in its `mad2patch.ini`.
+
 ## No mad2patch.ini shows up
 The folder is write protected, which is normal in `Program Files`. The game still runs with the default settings. You can create the file yourself, or move the game somewhere else.
 

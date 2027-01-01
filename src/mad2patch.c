@@ -9,9 +9,10 @@
  * and put back after drawing. Also: fades() keeps the goal flash from flickering, step() takes out the landing boost
  * (Boost=0), finish() caps the fps and writes them in the corner, setup() turns VSync off. mad2patch.ini next to the
  * DLL (made at the first start), [mad2patch]: Fps=240 (0: no limit), VSync=0, Windowed=1 (a window as large as the
- * resolution chosen in the options), Hud=1, Boost=1, Smooth=1. Near 60 fps (56 to 67) the game runs as shipped.
- * Loading: loads() reads a level with all processor cores, and the pictures while the old level is cleared away have no
- * limit. Below 15 fps it gets slower (as shipped: below 20).  Build: build.sh.  -DTEST: scripted pad and a log. */
+ * resolution chosen in the options), Hud=1, Boost=1, Smooth=1, Language= (empty: the one in the registry). Near 60 fps
+ * (56 to 67) the game runs as shipped. Loading: loads() reads a level with all processor cores, and the pictures while
+ * the old level is cleared away have no limit. Below 15 fps it gets slower (as shipped: below 20).  Build: build.sh.
+ * -DTEST: scripted pad and a log. */
 typedef unsigned u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
@@ -2677,8 +2678,8 @@ static void window(void) {
  * system's language does not have. Without one, mad2patch.ini is made with the defaults (its text: mad2patch.ini beside
  * this source). mad2patch.ini.txt counts first: that one somebody wrote. In a folder that cannot be written: no file,
  * the defaults. */
-static void setting(const char *t, const char *name,
-    int *to) { /* a line "name = number" (or on, off), wherever it is; the first one counts */
+static const char *value(
+    const char *t, const char *name) { /* what comes after "name =" in the first line with it, wherever that is */
     for (int start = 1; *t; start = *t == '\n' || *t == '\r', t++) {
         if (!start) continue;
         const char *p = t, *n = name;
@@ -2687,17 +2688,22 @@ static void setting(const char *t, const char *name,
         while (*p == ' ' || *p == '\t') p++;
         if (*n || *p++ != '=') continue;
         while (*p == ' ' || *p == '\t') p++;
-        int v = 0, minus = *p == '-';
-        if (minus) p++;
-        if ((*p | 32) == 'o') {
-            *to = (p[1] | 32) == 'n';
-            return;
-        }
-        if (*p < '0' || *p > '9') return;
-        while (*p >= '0' && *p <= '9' && v < 100000) v = v * 10 + *p++ - '0';
-        *to = minus ? -v : v;
+        return p;
+    }
+    return 0;
+}
+static void setting(const char *t, const char *name, int *to) { /* a number, or on, off */
+    const char *p = value(t, name);
+    int v = 0, minus = p && *p == '-';
+    if (!p) return;
+    if (minus) p++;
+    if ((*p | 32) == 'o') {
+        *to = (p[1] | 32) == 'n';
         return;
     }
+    if (*p < '0' || *p > '9') return;
+    while (*p >= '0' && *p <= '9' && v < 100000) v = v * 10 + *p++ - '0';
+    *to = minus ? -v : v;
 }
 static u16 note_path[600];
 static double began;
@@ -2735,6 +2741,65 @@ static char *settings(void *self) { /* the text of the file */
             CloseHandle(f); /* neither is there: mad2patch.ini with the defaults. 1: only if new, never over another */
     for (int j = 0; k && j < 20; j++) path[k + j] = "mad2patch_crash.txt"[j];
     return t;
+}
+#define SMALL static __attribute__((noinline, minsize))
+/* Language. The game takes it from the registry (HKCU, then HKLM, Software\Activision\Madagascar 2, Language), one
+ * value for all copies on the PC, and loads LANGUAGE.pak out of every level file without looking whether it is there.
+ * After the Russian version was installed, the normal one had no text, its next loading never ended, and closing it
+ * crashed (igCore 0x5c280, from Mad2.exe 0x4036a2); other mixtures crash at the start. Now a language this copy does
+ * not have is never asked for: first comes Language= in mad2patch.ini (each copy has its own), then the registry, then
+ * English, then whatever there is. The registry stays as it is. */
+static const char *const LANGS[] = {"en", "english", "fr", "french", "it", "italian", "de", "german", "es", "spanish",
+    "nl", "dutch", "sv", "swedish", "pl", "polish", "ru", "russian", "cs", "czech"};
+static int ini_lang = -1;
+static u16 *(*run_language)(u16 *, u32);
+SMALL int which(const char *s) { /* "de", "German", "GERMAN.pak": 3 */
+    for (int i = 0; s && i < 20; i++) {
+        const char *a = s, *b = LANGS[i];
+        while (*b && (*a | 32) == *b) a++, b++;
+        if (!*b && !((*a | 32) >= 'a' && (*a | 32) <= 'z')) return i / 2;
+    }
+    return -1;
+}
+SMALL u32 languages(void) { /* those in global.bld (the level files have the same): a list of names, place and size at
+                               +0x18 and +0x1c, first the offsets */
+    static const char G[] = "Content\\Streams\\win\\global.bld";
+    u16 path[600];
+    u32 h[12], t[513], n = 0, have = 0, k = GetModuleFileNameW(0, path, 560);
+    while (k && path[k - 1] != '\\') k--;
+    for (int i = 0; i < (int)sizeof G; i++) path[k + i] = G[i];
+    void *f = CreateFileW(path, 0x80000000, 7, 0, 3, 0, 0);
+    if (f == (void *)-1) return 0;
+    if (ReadFile(f, h, 48, &n, 0) && n == 48 && h[0] == 0x1a414749 && h[3] <= 64) {
+        u32 at[5] = {0, 0, h[6], 0, 0}, size = h[7] < 2048 ? h[7] : 2048;
+        if (ReadFile(f, t, size, &n, at) && n == size) {
+            ((char *)t)[n] = 0;
+            for (u32 i = 0; i < h[3] && 4 * i + 4 <= n; i++) {
+                int l = t[i] < n ? which((char *)t + t[i]) : -1;
+                if (l >= 0) have |= 1u << l;
+            }
+        }
+    }
+    CloseHandle(f);
+    return have;
+}
+static u16 *language(u16 *to, u32 n) { /* Aspyr::Win::GetLanguage of AWL.dll: everybody asks here */
+    static int pick = -2;
+    u16 *r = run_language(to, n);
+    if (n < 3) return r;
+    if (pick == -2) {
+        u32 have = languages();
+        char c[3] = {(char)to[0], (char)to[1], to[1] ? (char)to[2] : 0};
+        int set = which(c);
+        pick = -1;
+        if (ini_lang >= 0 && have >> ini_lang & 1)
+            pick = ini_lang;
+        else if (have && !(set >= 0 && have >> set & 1))
+            for (pick = 0; !(have >> pick & 1);) pick++;
+    }
+    if (pick >= 0)
+        for (int i = 0; i < 3; i++) to[i] = LANGS[2 * pick][i];
+    return r;
 }
 /* No sound device (headphones pulled out, a monitor with speakers switched off), or one that refuses the number of
  * speakers: FMOD does not start, the game never looks whether it did and crashes with the first step (igAudio 0x2273).
@@ -2792,7 +2857,6 @@ static void empty_pads(void) { /* igDisplay's import of XInputGetState, found th
 }
 /* If the game crashes all the same, mad2patch_crash.txt next to this DLL says when and where (DLLs and places in them),
  * so that it can be found and put right. Nothing else is different: Windows' own message comes as before. */
-#define SMALL static __attribute__((noinline, minsize))
 static u32(API *note_next)(void *);
 static u8 *own;
 SMALL char *say(char *o, const char *s) {
@@ -2894,6 +2958,7 @@ of the game */
     setting(ini, "Hud", &hud);
     setting(ini, "Boost", &boost);
     setting(ini, "Smooth", &smooth);
+    ini_lang = which(value(ini, "Language"));
     if (cap > 60 && cap < 68) cap = 60;
     if (cap > 0 && cap < 20)
         cap = 20; /* no cap that gives an advantage: near 60 fps there is one step to a picture, so up to 67 a second;
@@ -2941,6 +3006,9 @@ of the game */
     pace_init();
     load_marks();
 #endif
+    u8 *l = sym("AWL.dll", "?GetLanguage@Win@Aspyr@@YAPA_WPA_WI@Z");
+    if (l && l[0] == 0x51 && l[1] == 0x83 && l[2] == 0x3d && l[8] == 0x8b)
+        run_language = hook(l, (char *)l, 8, (void *)language); /* push ecx; cmp [...], 8 */
     run_audio = hook(sym("igAudio.dll", "?init@igWin32AudioContext@Audio@Gap@@MAE?AVigResult@3@XZ"),
         "\x56\x8b\xf1\x8b\x46\x4c", 6, (void *)audio);
     empty_pads();

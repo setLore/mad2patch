@@ -74,7 +74,7 @@ With a wrong checksum the game treats the slot as empty. "Continue Story" loads 
 ## Settings
 - `AppData\Local\Activision\Madagascar 2\Config.xml`: ScreenWidth, ScreenHeight, VideoQuality. Characters only cast shadows at VideoQuality 2.
 - `alchemy.xml` next to `Mad2.exe`: engine settings. `presentationInterval = "0"` turns VSync off without the DLL.
-- Language: registry, `Software\Activision\Madagascar 2`, value `Language` (`ru`, `pl`, `cs`, `de` ...), first under HKCU, then HKLM. Without it: English.
+- Language: registry, `Software\Activision\Madagascar 2`, value `Language` (`ru`, `pl`, `cs`, `de` ...), first under HKCU, then HKLM. Without it: English. Everything asks `GetLanguage` in AWL.dll for it. The texts are in `ENGLISH.pak`, `RUSSIAN.pak` and so on in each `.bld` file.
 
 ## Versions
 There are two builds. The international one has 7 languages. Russian, Polish and Czech are a second one (DLLs from 3 October 2008 instead of 24 September). The code only differs in ActorInfoLib, ScriptInfoLib, ViewerCommonLib and AWL. In ViewerCommonLib some functions are 0x40 lower, so find them by name. The DLL doesn't use any fixed addresses in `Mad2.exe`.

@@ -81,6 +81,7 @@ The game is limited by the processor, not the graphics card. These parts give ex
 | window, mode, event, watch, hold, fit, rate, restart, release | window, fullscreen, graphics device |
 | late, saving, real_name | saving |
 | audio | no sound device |
+| language, languages, which | only a language this copy has |
 | loads, big_read, unzip, codes | loading |
 | work, directory | crashes around loading |
 | height, ears, from | falling out of the world |

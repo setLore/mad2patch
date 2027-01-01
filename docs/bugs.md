@@ -43,6 +43,10 @@ If a save fails, the scripts wait for a state that never comes, and one failed f
 The game opens files with one byte per letter. A Windows user name with letters the system's language doesn't have (Cyrillic on an English Windows) becomes question marks, and saving never works.
 **Fix:** the same file is opened by its Unicode name. **Forced.**
 
+### No text, endless loading after playing another version (`igCore 0x5c280`)
+The language is in the registry, and all copies of the game on a PC share it. Each level file only has the texts of its own version, and the game never checks whether the language it wants is there. So after installing the Russian version, the normal one has no text in the menu, the next loading never ends, and closing it crashes. Other mixes crash right at the start.
+**Fix:** a language the copy doesn't have is never used. First comes `Language=` in the ini, then the registry, then English. The registry isn't changed. **Forced.**
+
 ### The clock after 4 h 33 min
 The 32-bit clock starts over. The game knows, but its correction is off by one second (igInsight 0x5ef7: 16383 instead of 16384), so one step goes 0.98 s backwards.
 

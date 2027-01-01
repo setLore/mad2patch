@@ -24,7 +24,7 @@ It works with the international version (English, German, French, Spanish, Itali
 
 ## Settings
 
-The first time you start the game, a file called `mad2patch.ini` shows up next to the DLL. Open it with Notepad, change a number, save it and restart the game.
+The first time you start the game, a file called `mad2patch.ini` shows up next to the DLL. Open it with Notepad, change what you want, save it and restart the game.
 
 | Setting | Normal | What it does |
 |---|---|---|
@@ -34,8 +34,11 @@ The first time you start the game, a file called `mad2patch.ini` shows up next t
 | `Hud` | 1 | the fps counter. 0 = hidden |
 | `Boost` | 1 | the speed boost you sometimes get from a double jump. 0 = removed |
 | `Smooth` | 1 | smooth movement above 60 fps. 0 = looks like 60 fps |
+| `Language` | empty | language of the game: `en`, `fr`, `it`, `de`, `es`, `nl`, `sv`, `ru`, `pl` or `cs`, if your version has it. Empty = the one from the installation |
 
 If you mess something up, delete the file and you get a new one.
+
+An update doesn't change your `mad2patch.ini`. If a setting is missing in yours, add the line yourself (for example `Language=de`) or delete the file.
 
 ## Something doesn't work?
 

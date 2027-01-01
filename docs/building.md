@@ -16,7 +16,7 @@ cd src
 ```
 You get `src/mad2patch.dll` (the one for players) and `src/test/mad2patch.dll` (the same plus a scripted gamepad, logs and test switches, see [testing](testing.md)). `NOREL=1 ./build.sh` only builds the test one.
 
-The same source and compiler always give the same file, byte for byte. Version 1.2 was built with clang and LLD 23.1.7. Another version of clang gives a slightly different file, that's fine.
+The same source and compiler always give the same file, byte for byte. Version 1.3 was built with clang and LLD 23.1.7. Another version of clang gives a slightly different file, that's fine.
 
 ## Files
 | File | What |
